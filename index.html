@@ -143,11 +143,11 @@
                 <div class="row">
                     <div class="form-group">
                         <label>Peso (kg)</label>
-                        <input type="number" id="weight" placeholder="0.00" step="0.01" min="0.01" required>
+                        <input type="number" id="peso" placeholder="0.00" step="0.01" min="0.01" required>
                     </div>
                     <div class="form-group">
                         <label>Distancia (km)</label>
-                        <input type="number" id="distance" placeholder="0" min="1" required>
+                        <input type="number" id="distancia" placeholder="0" min="1" required>
                     </div>
                 </div>
                 <div class="form-group">
@@ -178,36 +178,35 @@
         document.getElementById('shippingForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
-            const clientName = document.getElementById('clientName').value.trim();
-            const weight = parseFloat(document.getElementById('weight').value);
-            const distance = parseInt(document.getElementById('distance').value);
-            const discountCode = document.getElementById('discountCode').value.trim().toUpperCase();
+            const clienteNombre = document.getElementById('clientName').value.trim();
+            const peso = parseFloat(document.getElementById('peso').value);
+            const distancia = parseFloat(document.getElementById('distancia').value);
+            const codigodescuento = document.getElementById('discountCode').value.trim().toUpperCase();
 
-            if (!clientName) { alert('Por favor, ingrese el nombre del cliente.'); return; }
-            if (isNaN(weight) || weight <= 0) { alert('Por favor, ingrese un peso válido mayor que 0.'); return; }
-            if (isNaN(distance) || distance <= 0) { alert('Por favor, ingrese una distancia válida mayor que 0.'); return; }
+            if (!clienteNombre) { alert('Por favor, ingrese el nombre del cliente.'); return; }
+            if (isNaN(peso) || peso <= 0) { alert('Por favor, ingrese un peso válido mayor que 0.'); return; }
+            if (isNaN(distancia) || distancia <= 0) { alert('Por favor, ingrese una distancia válida mayor que 0.'); return; }
 
-            const costWeight = weight * 2.0;
-            const costDistance = distance * 0.05;
-            const subtotal = costWeight + costDistance;
+            const costpeso = peso * 0.10;
+            const costDistancia = distancia * 0.05;
+            const subtotal = costpeso + costDistancia;
 
-            let discount = 0;
-            if (discountCode === 'WEB10') discount = subtotal * 0.10;
-            else if (discountCode === 'WEB20') discount = subtotal * 0.20;
-            else if (discountCode) alert('Código no válido, no se aplicó descuento.');
+            let descuento = 0;
+            if (codigodescuento === 'WEB10') descuento = subtotal * 0.10;
+            else if (codigodescuento === 'WEB20') descuento = subtotal * 0.20;
+            else if (codigodescuento) alert('Código no válido, no se aplicó descuento.');
 
-            const totalWithDiscount = subtotal - discount;
-            const tax = totalWithDiscount * 0.08;
-            const totalFinal = totalWithDiscount + tax;
+            const descuentototal = subtotal - descuento;
+            const tax = descuentototal * 0.08;
+            const totalFinal = descuentototal + tax;
 
-            document.getElementById('rCliente').textContent = clientName;
-            document.getElementById('rPeso').textContent = '$' + costWeight.toFixed(2);
-            document.getElementById('rDistancia').textContent = '$' + costDistance.toFixed(2);
+            document.getElementById('rCliente').textContent = clienteNombre;
+            document.getElementById('rPeso').textContent = '$' + costpeso.toFixed(2);
+            document.getElementById('rDistancia').textContent = '$' + costDistancia.toFixed(2);
             document.getElementById('rSubtotal').textContent = '$' + subtotal.toFixed(2);
-            document.getElementById('rDescuento').textContent = discount > 0 ? '-$' + discount.toFixed(2) : '—';
+            document.getElementById('rDescuento').textContent = descuento > 0 ? '-$' + descuento.toFixed(2) : '—';
             document.getElementById('rImpuesto').textContent = '+$' + tax.toFixed(2);
             document.getElementById('rTotal').textContent = '$' + totalFinal.toFixed(2);
-
             document.getElementById('result').style.display = 'block';
         });
     </script>
