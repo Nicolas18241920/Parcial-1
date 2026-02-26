@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Envíos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: #f5f0eb;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 460px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #3a6351;
+            padding: 28px 32px;
+            color: white;
+        }
+
+        .header h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.5px; }
+        .header p { font-size: 13px; opacity: 0.75; margin-top: 4px; font-weight: 300; }
+
+        .form-body { padding: 28px 32px; }
+
+        .form-group { margin-bottom: 18px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            padding: 10px 12px;
+            font-family: 'Lato', sans-serif;
+            font-size: 14px;
+            color: #333;
+            transition: border-color 0.2s;
+            outline: none;
+            background: #fafafa;
+        }
+
+        input:focus { border-color: #3a6351; background: #fff; }
+        input[type="number"] { -moz-appearance: textfield; }
+        input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+        .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #3a6351;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            font-family: 'Lato', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: #2d4f40; }
+
+        #result { padding: 0 32px 28px; display: none; }
+
+        .divider { border: none; border-top: 1px solid #eee; margin-bottom: 20px; }
+
+        .result-title {
+            font-size: 12px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.8px;
+            color: #888; margin-bottom: 14px;
+        }
+
+        .client-name { font-size: 15px; font-weight: 700; color: #333; margin-bottom: 14px; }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 7px 0;
+            border-bottom: 1px dashed #f0f0f0;
+            color: #555;
+        }
+
+        .result-row:last-of-type { border-bottom: none; }
+        .result-row .val { font-weight: 700; color: #333; }
+        .result-row .val.green { color: #3a6351; }
+        .result-row .val.orange { color: #c0702a; }
+
+        .total-box {
+            background: #f5f0eb;
+            border-left: 3px solid #3a6351;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .total-box .tlabel { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #888; }
+        .total-box .amount { font-size: 22px; font-weight: 700; color: #3a6351; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Calculadora de Envíos</h1>
+            <p>Complete los datos para calcular el costo</p>
+        </div>
+
+        <div class="form-body">
+            <form id="shippingForm">
+                <div class="form-group">
+                    <label>Nombre del cliente</label>
+                    <input type="text" id="clientName" placeholder="Nombre completo" required>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label>Peso (kg)</label>
+                        <input type="number" id="weight" placeholder="0.00" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Distancia (km)</label>
+                        <input type="number" id="distance" placeholder="0" min="1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Código de descuento <span style="font-weight:300;text-transform:none;letter-spacing:0">(opcional)</span></label>
+                    <input type="text" id="discountCode" placeholder="Ej: WEB10 o WEB20">
+                </div>
+                <button type="submit" class="btn">Calcular envío</button>
+            </form>
+        </div>
+
+        <div id="result">
+            <hr class="divider">
+            <div class="result-title">Resumen del envío</div>
+            <div class="client-name" id="rCliente"></div>
+            <div class="result-row"><span>Costo por peso</span><span class="val" id="rPeso"></span></div>
+            <div class="result-row"><span>Costo por distancia</span><span class="val" id="rDistancia"></span></div>
+            <div class="result-row"><span>Subtotal</span><span class="val" id="rSubtotal"></span></div>
+            <div class="result-row"><span>Descuento</span><span class="val green" id="rDescuento"></span></div>
+            <div class="result-row"><span>Impuesto (8%)</span><span class="val orange" id="rImpuesto"></span></div>
+            <div class="total-box">
+                <span class="tlabel">Total final</span>
+                <span class="amount" id="rTotal"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('shippingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const clientName = document.getElementById('clientName').value.trim();
+            const weight = parseFloat(document.getElementById('weight').value);
+            const distance = parseInt(document.getElementById('distance').value);
+            const discountCode = document.getElementById('discountCode').value.trim().toUpperCase();
+
+            if (!clientName) { alert('Por favor, ingrese el nombre del cliente.'); return; }
+            if (isNaN(weight) || weight <= 0) { alert('Por favor, ingrese un peso válido mayor que 0.'); return; }
+            if (isNaN(distance) || distance <= 0) { alert('Por favor, ingrese una distancia válida mayor que 0.'); return; }
+
+            const costWeight = weight * 2.0;
+            const costDistance = distance * 0.05;
+            const subtotal = costWeight + costDistance;
+
+            let discount = 0;
+            if (discountCode === 'WEB10') discount = subtotal * 0.10;
+            else if (discountCode === 'WEB20') discount = subtotal * 0.20;
+            else if (discountCode) alert('Código no válido, no se aplicó descuento.');
+
+            const totalWithDiscount = subtotal - discount;
+            const tax = totalWithDiscount * 0.08;
+            const totalFinal = totalWithDiscount + tax;
+
+            document.getElementById('rCliente').textContent = clientName;
+            document.getElementById('rPeso').textContent = '$' + costWeight.toFixed(2);
+            document.getElementById('rDistancia').textContent = '$' + costDistance.toFixed(2);
+            document.getElementById('rSubtotal').textContent = '$' + subtotal.toFixed(2);
+            document.getElementById('rDescuento').textContent = discount > 0 ? '-$' + discount.toFixed(2) : '—';
+            document.getElementById('rImpuesto').textContent = '+$' + tax.toFixed(2);
+            document.getElementById('rTotal').textContent = '$' + totalFinal.toFixed(2);
+
+            document.getElementById('result').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
